@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Blok Kontrol</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--bd:#dedcd6;--t:#1f7a45;--tb:#e2f3e9;--e:#b3261e;--eb:#fbe4e2;--d:#9a6200;--db:#fdf0d5;--b:#55534e;--bb:#eceae5;--ac:#c2570c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#222221;--tx:#efeeea;--mut:#a3a19b;--bd:#3a3936;--t:#5fcf8b;--tb:#17301f;--e:#ff8a80;--eb:#3a1b19;--d:#f2b34c;--db:#3a2c10;--b:#c4c2bc;--bb:#31302d;--ac:#f08a3c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--card:#222221;--tx:#efeeea;--mut:#a3a19b;--bd:#3a3936;--t:#5fcf8b;--tb:#17301f;--e:#ff8a80;--eb:#3a1b19;--d:#f2b34c;--db:#3a2c10;--b:#c4c2bc;--bb:#31302d;--ac:#f08a3c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:19px;margin:0}
+.sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.bn{background:var(--db);color:var(--d);border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.bar{height:8px;background:var(--bb);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--t)}
+.st{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.st b{color:var(--tx)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-bottom:12px}
+.dc{position:relative;font:inherit;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:9px;cursor:pointer}
+.dc b{display:block;font-size:14px}
+.dc span{font-size:12px;color:var(--mut)}
+.dc em{position:absolute;top:6px;right:6px;background:var(--eb);color:var(--e);border-radius:9px;font-style:normal;font-size:11px;padding:1px 6px;font-weight:700}
+.dc.wide{grid-column:1/-1;border-color:var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;text-decoration:none}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+input,textarea,select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+label{font-size:12px;color:var(--mut);display:block}
+.g3{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px}
+.it{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
+.t{margin-bottom:8px;font-size:14px;font-weight:600}
+.n{display:inline-block;min-width:26px;color:var(--mut);font-weight:400}
+.bt{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.bt button{font:inherit;font-size:12px;padding:9px 2px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer}
+.it.t{border-left:4px solid var(--t)}.it.e{border-left:4px solid var(--e)}.it.d{border-left:4px solid var(--d)}.it.b{border-left:4px solid var(--b)}
+.it.t [data-v=t]{background:var(--tb);color:var(--t);border-color:var(--t);font-weight:700}
+.it.e [data-v=e]{background:var(--eb);color:var(--e);border-color:var(--e);font-weight:700}
+.it.d [data-v=d]{background:var(--db);color:var(--d);border-color:var(--d);font-weight:700}
+.it.b [data-v=b]{background:var(--bb);color:var(--b);border-color:var(--b);font-weight:700}
+.nt{display:none;margin-top:8px}
+.it.on .nt{display:block}
+.mt{font-size:11px;color:var(--mut);margin-top:6px}
+.th1{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}.th1 .t{margin:0;flex:1}
+.cam,.gal{font:inherit;font-size:14px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}.cam span{font-size:12px;margin-left:4px;font-weight:700}
+.ph{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ph:empty{display:none}
+.th{height:64px;width:64px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);background:var(--bb);cursor:pointer}
+.lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.9);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+.lb img{max-width:96vw;max-height:78vh;border-radius:8px}
+#rp tr{break-inside:avoid}#rp img{max-width:100%}
+#ed{z-index:30;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#cv{max-width:96vw;max-height:calc(100vh - 230px);touch-action:none;border-radius:8px;background:#000}
+.cl{width:34px;height:34px;border-radius:50%;border:3px solid #fff;padding:0;cursor:pointer}.cl.on{outline:3px solid var(--ac)}
+.tl.on{border-color:var(--ac);font-weight:700}
+.flt .it.t{display:none}
+.v{display:none}.v.on{display:block}
+textarea{min-height:110px}
+#rep{display:none}
+#rep textarea{min-height:200px;font:13px/1.4 ui-monospace,Menlo,monospace}
+#rp{background:#fff;color:#111;border-radius:8px;padding:14px;margin-top:10px;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#rp h2{font-size:16px;margin:0 0 4px}
+#rp .rm{color:#444;margin-bottom:4px}
+#rp table{width:100%;border-collapse:collapse;margin:8px 0}
+#rp th,#rp td{border:1px solid #bbb;padding:3px 5px;text-align:left;vertical-align:top}
+#rp th{background:#eee}
+#rp .fr,#rp .blk{margin-top:8px;break-inside:avoid}
+.pg{break-after:page}.pg:last-child{break-after:auto}
+@page{size:A4;margin:12mm}
+@media print{html,body{background:#fff!important}body{padding:0;max-width:none}.noprint,#home,#dv{display:none!important}#rp{padding:0;margin:0}}
+</style>
+</head>
+<body>
+
+<div id="home" class="v on">
+<h1>KEMER ART 6 ORMAN EVLERİ</h1>
+<div class="sub">A Blok · 34 daire · 37 imalat kalemi · bu cihazda kayıtlı</div>
+<div class="bn" id="bn">Veriler yalnızca bu cihazın tarayıcısında saklanır; ekiple paylaşılmaz.</div>
+<div class="card">
+<div class="st"><span>Genel ilerleme: <b id="op">0%</b></span><span>Biten daire: <b id="od">0</b>/34</span><span>Toplam eksik: <b id="oe">0</b></span></div>
+<div class="bar"><i id="ob" style="width:0"></i></div>
+</div>
+<div class="grid" id="grid"></div>
+<div class="card">
+<div class="row"><button class="btn p" id="pdf">PDF raporlar</button><button class="btn" id="mk">Eksik listesi (metin)</button></div>
+<div id="rep"><textarea id="ta" readonly></textarea>
+<div class="row" style="margin-top:8px"><button class="btn" id="cp">Kopyala</button><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a></div></div>
+</div>
+</div>
+
+<div id="dv" class="v">
+<div class="row" style="margin-bottom:10px"><button class="btn" id="bk">← Ana sayfa</button><h1 id="dt" style="flex:1"></h1></div>
+<div class="card">
+<div class="g3"><div><label>Blok</label><input value="A" disabled></div><div><label>Kat</label><input id="kat" placeholder="Kat"></div><div><label>Daire no</label><input id="no" placeholder="Daire no"></div></div>
+<div class="st" style="margin-top:10px"><span>Tamam: <b id="dp">0%</b></span><span>Eksik: <b id="de">0</b></span></div>
+<div class="bar"><i id="db" style="width:0"></i></div>
+<div class="row" style="margin-top:6px"><label style="flex:1"><input type="checkbox" id="fl" style="width:auto;margin-right:6px">Sadece tamamlanmamışlar</label><button class="btn" id="dpdf">PDF rapor</button></div>
+</div>
+<div id="rows"></div>
+<div class="card"><label>SAHADA TESPİT EDİLEN EKSİKLER VE DETAYLI NOTLAR</label><textarea id="free"></textarea></div>
+</div>
+
+<div id="rv" class="v">
+<div class="noprint">
+<div class="row" style="margin-bottom:10px"><button class="btn" id="rb">← Ana sayfa</button><h1 style="flex:1">PDF rapor</h1></div>
+<select id="rm"></select><div class="sub" id="rl"></div>
+<div class="sub" style="margin-top:8px">PDF almak için artifact menüsünden Export → PDF seçeneğini kullan. Her daire ayrı sayfa olarak çıkar.</div>
+</div>
+<div id="rp"></div>
+</div>
+
+<input type="file" id="pf" accept="image/*" multiple hidden>
+<input type="file" id="pc" accept="image/*" capture="environment" hidden>
+<div id="lb" class="lb" style="display:none"><img id="lbi" alt=""><div class="row"><button class="btn" id="lbe">Çiz / Yaz</button><button class="btn" id="lbd">Sil</button><button class="btn" id="lbx">Kapat</button></div></div>
+<div id="ed" class="lb" style="display:none">
+<div class="row" style="width:100%;justify-content:space-between"><button class="btn" id="edx">İptal</button><button class="btn" id="edu">Geri al</button><button class="btn p" id="eds">Kaydet</button></div>
+<canvas id="cv"></canvas>
+<div id="edtb" class="row" style="display:none;width:100%"><input id="edt" placeholder="Metin yaz" style="flex:1"><button class="btn p" id="edta">Ekle</button><button class="btn" id="edtc">Vazgeç</button></div>
+<div class="row"><button class="btn tl on" id="tp">✏️ Kalem</button><button class="btn tl" id="tt">🔤 Metin</button><button class="btn" id="tw">Kalınlık: orta</button></div>
+<div class="row"><button class="cl" data-c="#e53935" style="background:#e53935"></button><button class="cl" data-c="#fdd835" style="background:#fdd835"></button><button class="cl" data-c="#1e88e5" style="background:#1e88e5"></button><button class="cl" data-c="#ffffff" style="background:#fff"></button></div>
+</div>
+<div id="ts" class="bn" onclick="this.style.display='none'" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9;margin:0;cursor:pointer"></div>
+<script>
+const ST=[["t","Tamam"],["d","Devam"],["e","Eksik"],["b","Başlanmadı"]];
+const SL={t:["TAMAM","#1f7a45"],d:["DEVAM EDİYOR","#9a6200"],e:["EKSİK","#b3261e"],b:["BAŞLANMADI","#55534e"]};
+const IT=["ALÇI SIVA","KARA SIVA","ELEKTRİK TESİSATI","SIHHİ VE MEKANİK TESİSAT","BASINÇ TESTİ VE AKAR TEST","ASMA TAVAN KARKAS","LİNEER LED MONTAJI","AVİZE ASKILARI","HAVALANDIRMA FLEX","TAVAN TAMİRATLAR","TAVAN EKSİK KONTROL","DOĞRAMA MONTAJI","ASMA TAVAN KAPAMA","SPOT YERLERİ","SATEN BEYAZLATMA","KOLLEKTÖR DOLAPLARI","YERDEN ISITMA MONTAJI","YERDEN ISITMA TEST","ŞAP BETONU","TAVAN ZIMPARA","TAVAN BOYASI","SPOT MONTAJLARI","KLİMA KAPAK MONTAJI","DEDEKTÖR MONTAJLARI","DUVAR ZIMPARA","ASTAR","İLK KAT BOYA","PRİZ MONTAJI","YOKLAMA","SERAMİK","PARKE","DIŞ KAPI","2.KAT BOYA","MOBİLYA","İÇ KAPI","SÜPÜRGELİK","TEMİZLİK"];
+const nm=(i,b)=>i==22&&b?"KLİMA CİHAZ VE KAPAK MONTAJI":IT[i];
+const N=IT.length,IDS=["B",...Array.from({length:34},(_,i)=>i+1)];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>new Date(t).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+let S={},db=null,user=null,me="",cur=null,vw="home",NM={},got=false;
+const sh=id=>S[id]||(S[id]={r:{},free:"",kat:"",no:""});
+const cnt=id=>{const r=sh(id).r,c={t:0,d:0,e:0,b:0};for(let i=0;i<N;i++){const s=(r[i]||{}).s;if(s in c)c[s]++}c.p=Math.round(c.t/N*100);return c};
+const nmOf=u=>u&&u===me?"Sen":(NM[u]||"Ekip");
+const tm={},q={};
+const deb=(k,f)=>{clearTimeout(tm[k]);tm[k]=setTimeout(f,500)};
+const K="kemer-a-blok-v2";
+function W(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+const bad=e=>{const t=$("ts");t.style.display="block";t.textContent="Kayıt yazılamadı"+(e&&(e.code||e.message)?" ("+(e.code||e.message)+")":"")+". Yetkini kontrol et ya da sayfayı yenile. (kapatmak için dokun)"};
+function ap(i,p){const s=sh(cur),r=s.r[i]=Object.assign(s.r[i]||{},p);r.u=me;r.t=Date.now();W(cur,{r:{[i]:Object.assign({},p,{u:me,t:r.t})}})}
+function show(v){vw=v;["home","dv","rv"].forEach(x=>$(x).classList.toggle("on",x==v));window.scrollTo(0,0)}
+function home(){
+ let T=0,E=0,D=0;const w=cnt("B");
+ let h='<button class="dc wide" data-id="B"><b>Blok Genel Bilgilendirme</b><span>%'+w.p+' tamam</span>'+(w.e?'<em>'+w.e+'</em>':'')+'<div class="bar"><i style="width:'+w.p+'%"></i></div></button>';
+ for(let n=1;n<=34;n++){const c=cnt(n);T+=c.t;E+=c.e;if(c.t==N)D++;
+  h+='<button class="dc" data-id="'+n+'"><b>Daire '+n+'</b><span>%'+c.p+' tamam</span>'+(c.e?'<em>'+c.e+'</em>':'')+'<div class="bar"><i style="width:'+c.p+'%"></i></div></button>'}
+ $("grid").innerHTML=h;
+ const p=Math.round(T/(34*N)*100);$("op").textContent="%"+p;$("ob").style.width=p+"%";$("od").textContent=D;$("oe").textContent=E;
+}
+$("grid").onclick=e=>{const b=e.target.closest(".dc");if(b)openSheet(b.dataset.id=="B"?"B":+b.dataset.id)};
+function paint(el){
+ const r=sh(cur).r[el.dataset.i]||{};
+ el.className="it"+(r.s?" "+r.s:"")+(r.s||r.n?" on":"");
+ const i=el.querySelector(".nt");if(document.activeElement!==i)i.value=r.n||"";
+ el.querySelector(".mt").textContent=r.t?nmOf(r.u)+" · "+fmt(r.t):"";
+ const ps=r.p||[];el.querySelector(".cam span").textContent=ps.length||"";
+ const ph=el.querySelector(".ph"),key=ps.join(",");
+ if(ph.dataset.k!==key){ph.dataset.k=key;ph.innerHTML=ps.map(x=>'<img class="th" data-pid="'+x+'" alt="Fotoğraf">').join("");ph.querySelectorAll("img").forEach(im=>pGet(im.dataset.pid).then(v=>{if(v)im.src=v.t}).catch(()=>{}))}
+}
+function stat(){const c=cnt(cur);$("dp").textContent="%"+c.p;$("de").textContent=c.e;$("db").style.width=c.p+"%"}
+function who(){if(!user)return;const ids=[...new Set(Object.values(sh(cur).r).map(x=>x.u))].filter(x=>x&&x!==me&&!(x in NM));if(!ids.length)return;
+ user.profiles(ids).then(ps=>{ids.forEach(x=>NM[x]=(ps[x]&&ps[x].name)||"");if(vw=="dv")fill(false)}).catch(()=>{})}
+function fill(inputs){
+ const s=sh(cur);
+ document.querySelectorAll("#rows .it").forEach(paint);stat();
+ if(inputs){$("kat").value=s.kat||"";$("no").value=s.no||"";$("free").value=s.free||""}
+ else{[["kat","kat"],["no","no"],["free","free"]].forEach(([a,b])=>{if(document.activeElement!==$(a))$(a).value=s[b]||""})}
+}
+function openSheet(id){
+ cur=id;const b=id=="B";
+ $("dt").textContent=b?"Blok Genel Bilgilendirme":"Daire "+id;
+ $("fl").checked=false;$("rows").classList.remove("flt");
+ $("rows").innerHTML=IT.map((_,i)=>'<div class="it" data-i="'+i+'"><div class="th1"><div class="t"><span class="n">'+(i+1)+'</span>'+nm(i,b)+'</div><button class="cam" title="Kamerayla çek">📷<span></span></button><button class="gal" title="Galeriden seç">🖼️</button></div><div class="bt">'+ST.map(x=>'<button data-v="'+x[0]+'">'+x[1]+'</button>').join("")+'</div><input class="nt" placeholder="Saha notları / revizyonlar"><div class="ph"></div><div class="mt"></div></div>').join("");
+ fill(true);who();show("dv");
+}
+$("rows").addEventListener("click",e=>{
+ const th=e.target.closest(".th");if(th){lb(th.dataset.pid,th.closest(".it").dataset.i);return}
+ const b=e.target.closest("button");if(!b)return;
+ if(b.classList.contains("cam")||b.classList.contains("gal")){pk={id:cur,i:b.closest(".it").dataset.i};const f=b.classList.contains("cam")?$("pc"):$("pf");f.value="";f.click();return}
+ const el=b.closest(".it"),i=el.dataset.i,r=sh(cur).r[i]||{};
+ ap(i,{s:r.s==b.dataset.v?"":b.dataset.v});paint(el);stat();
+});
+$("rows").addEventListener("input",e=>{
+ if(!e.target.classList.contains("nt"))return;
+ const i=e.target.closest(".it").dataset.i,id=cur,r=sh(id).r[i]=sh(id).r[i]||{};r.n=e.target.value;
+ deb("n"+id+i,()=>{const s=sh(id);cur==id?ap(i,{n:r.n}):W(id,{r:{[i]:{n:r.n,u:me,t:Date.now()}}})});
+});
+[["kat","kat"],["no","no"],["free","free"]].forEach(([a,k])=>{$(a).oninput=e=>{const id=cur,s=sh(id);s[k]=e.target.value;deb(k+id,()=>W(id,{[k]:s[k]}))}});
+const PC={};let dbp=null,pk=null,lbc=null;
+const idb=()=>dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open("kemer-a-foto",1);q.onupgradeneeded=()=>q.result.createObjectStore("p");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
+const tx=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction("p",m),r=f(t.objectStore("p"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})};
+const pPut=(id,v)=>tx("readwrite",s=>s.put(v,id));
+const pGet=id=>PC[id]?Promise.resolve(PC[id]):tx("readonly",s=>s.get(id)).then(v=>(v&&(PC[id]=v),v));
+const pDel=id=>{delete PC[id];return tx("readwrite",s=>s.delete(id))};
+const toast=m=>{const t=$("ts");t.style.display="block";t.textContent=m+" (kapatmak için dokun)"};
+const rd=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+const ld=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
+function sc(im,max,q){const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
+$("pf").onchange=$("pc").onchange=async e=>{
+ const files=[...e.target.files];if(!pk||!files.length)return;const {id,i}=pk;
+ for(const f of files){
+  try{const im=await ld(await rd(f)),pid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+   const o=await edit(im);if(!o)continue;await pPut(pid,o);
+   const r=sh(id).r[i]=sh(id).r[i]||{};(r.p=r.p||[]).push(pid);r.u=me;r.t=Date.now();W();
+   if(cur==id){const el=document.querySelector('#rows .it[data-i="'+i+'"]');if(el)paint(el)}
+  }catch(err){toast("Fotoğraf eklenemedi")}
+ }
+};
+let ED=null;const TH_=[["ince",.6],["orta",1],["kalın",1.6]];
+function dop(c,o){
+ if(o.t=="p"){c.lineCap=c.lineJoin="round";c.strokeStyle=o.c;c.lineWidth=o.w;c.beginPath();c.moveTo(o.p[0][0],o.p[0][1]);o.p.forEach(q=>c.lineTo(q[0],q[1]));if(o.p.length==1)c.lineTo(o.p[0][0]+.01,o.p[0][1]);c.stroke()}
+ else{c.font="bold "+o.s+"px system-ui,Arial,sans-serif";c.textBaseline="middle";c.textAlign="left";c.lineJoin="round";c.lineWidth=Math.max(2,o.s/7);c.strokeStyle="rgba(0,0,0,.75)";c.strokeText(o.m,o.x,o.y);c.fillStyle=o.c;c.fillText(o.m,o.x,o.y)}
+}
+function edraw(){const cv=$("cv"),c=cv.getContext("2d");c.drawImage(ED.im,0,0,cv.width,cv.height);ED.ops.forEach(o=>dop(c,o));if(ED.cur)dop(c,ED.cur)}
+function tl(){$("tp").classList.toggle("on",ED.tool=="p");$("tt").classList.toggle("on",ED.tool=="t");$("tw").textContent="Kalınlık: "+TH_[ED.th][0];document.querySelectorAll(".cl").forEach(b=>b.classList.toggle("on",b.dataset.c==ED.col))}
+function edit(im){return new Promise(res=>{
+ const cv=$("cv"),k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight));
+ cv.width=Math.max(1,Math.round(im.naturalWidth*k));cv.height=Math.max(1,Math.round(im.naturalHeight*k));
+ ED={im,ops:[],cur:null,tool:"p",col:"#e53935",th:1,pos:null,res};
+ $("edtb").style.display="none";tl();edraw();$("ed").style.display="flex"})}
+const edEnd=v=>{const r=ED.res;ED=null;$("ed").style.display="none";r(v)};
+const cpos=e=>{const cv=$("cv"),r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+$("cv").addEventListener("pointerdown",e=>{if(!ED)return;e.preventDefault();const p=cpos(e),cv=$("cv");
+ if(ED.tool=="p"){try{cv.setPointerCapture(e.pointerId)}catch(_){}ED.cur={t:"p",c:ED.col,w:cv.width/180*TH_[ED.th][1],p:[p]};edraw()}
+ else{ED.pos=p;$("edtb").style.display="flex";$("edt").value="";$("edt").focus()}});
+$("cv").addEventListener("pointermove",e=>{if(ED&&ED.cur){ED.cur.p.push(cpos(e));edraw()}});
+const pe=()=>{if(ED&&ED.cur){ED.ops.push(ED.cur);ED.cur=null;edraw()}};
+$("cv").addEventListener("pointerup",pe);$("cv").addEventListener("pointercancel",pe);
+$("tp").onclick=()=>{ED.tool="p";$("edtb").style.display="none";tl()};
+$("tt").onclick=()=>{ED.tool="t";tl()};
+$("tw").onclick=()=>{ED.th=(ED.th+1)%3;tl()};
+document.querySelectorAll(".cl").forEach(b=>b.onclick=()=>{ED.col=b.dataset.c;tl()});
+$("edu").onclick=()=>{ED.ops.pop();edraw()};
+$("edta").onclick=()=>{const m=$("edt").value.trim();if(m&&ED.pos){ED.ops.push({t:"t",x:ED.pos[0],y:ED.pos[1],s:Math.round($("cv").width/26*TH_[ED.th][1]),c:ED.col,m});edraw()}$("edtb").style.display="none";ED.pos=null};
+$("edtc").onclick=()=>{$("edtb").style.display="none";ED.pos=null};
+$("edx").onclick=()=>edEnd(null);
+function thumb(cv){const k=Math.min(1,480/Math.max(cv.width,cv.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(cv.width*k));c.height=Math.max(1,Math.round(cv.height*k));c.getContext("2d").drawImage(cv,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7)}
+$("eds").onclick=()=>{pe();const cv=$("cv");edraw();edEnd({f:cv.toDataURL("image/jpeg",.78),t:thumb(cv)})};
+$("lbe").onclick=async()=>{const pid=lbc&&lbc.pid;if(!pid)return;const v=await pGet(pid);if(!v)return;$("lb").style.display="none";
+ try{const o=await edit(await ld(v.f));if(o){await pPut(pid,o);PC[pid]=o;document.querySelectorAll('img[data-pid="'+pid+'"]').forEach(x=>x.src=o.t)}}catch(e){toast("Düzenleme kaydedilemedi")}
+ $("lbx").onclick()};
+function lb(pid,i){lbc={pid,i};$("lbd").textContent="Sil";pGet(pid).then(v=>{if(v){$("lbi").src=v.f;$("lb").style.display="flex"}})}
+$("lbx").onclick=()=>{$("lb").style.display="none";$("lbi").src=""};
+$("lbd").onclick=async()=>{
+ if($("lbd").textContent=="Sil"){$("lbd").textContent="Emin misin? Sil";return}
+ const {pid,i}=lbc,r=sh(cur).r[i];if(r&&r.p){r.p=r.p.filter(x=>x!=pid);W()}
+ try{await pDel(pid)}catch(e){}
+ $("lbx").onclick();const el=document.querySelector('#rows .it[data-i="'+i+'"]');if(el)paint(el);
+};
+$("fl").onchange=e=>$("rows").classList.toggle("flt",e.target.checked);
+$("bk").onclick=()=>{home();show("home")};
+$("rb").onclick=()=>{home();show("home")};
+$("pdf").onclick=()=>openReport("ozet");
+$("dpdf").onclick=()=>openReport(String(cur));
+// --- Rapor ---
+$("rm").innerHTML='<option value="ozet">Toplu özet (tüm daireler)</option><option value="tum">Tüm daireler (her biri ayrı sayfa)</option><option value="B">Blok Genel Bilgilendirme</option>'+IDS.slice(1).map(n=>'<option value="'+n+'">Daire '+n+'</option>').join("");
+const tdy=()=>new Date().toLocaleDateString("tr-TR");
+function rsheet(id){
+ const s=sh(id),b=id=="B",c=cnt(id);
+ let h='<section class="pg"><h2>'+(b?"Blok Genel Bilgilendirme":"Daire "+id)+'</h2><div class="rm">KEMER ART 6 ORMAN EVLERİ · Blok: A · Kat: '+esc(s.kat||"-")+' · Daire no: '+esc(s.no||"-")+' · Tarih: '+tdy()+'</div><div class="rm">Tamam: '+c.t+'/'+N+' (%'+c.p+') · Devam: '+c.d+' · Eksik: '+c.e+' · Başlanmadı: '+c.b+'</div><table><tr><th>#</th><th>İmalat kalemi</th><th>Durum</th><th>Saha notları / revizyonlar</th></tr>';
+ for(let i=0;i<N;i++){const r=s.r[i]||{},l=SL[r.s];h+='<tr><td>'+(i+1)+'</td><td>'+nm(i,b)+'</td><td style="font-weight:700;color:'+(l?l[1]:"#888")+'">'+(l?l[0]:"-")+'</td><td>'+esc(r.n)+(r.p&&r.p.length?'<div>'+r.p.map(x=>'<img data-pid="'+x+'" style="height:84px;margin:3px 3px 0 0;border:1px solid #bbb" alt="">').join("")+'</div>':"")+'</td></tr>'}
+ h+='</table>';
+ if(s.free)h+='<div class="fr"><b>Sahada tespit edilen eksikler ve detaylı notlar:</b><br>'+esc(s.free).replace(/\n/g,"<br>")+'</div>';
+ return h+'</section>';
+}
+function rsum(){
+ let h='<section class="pg"><h2>A BLOK TOPLU DURUM RAPORU</h2><div class="rm">KEMER ART 6 ORMAN EVLERİ · Tarih: '+tdy()+'</div><table><tr><th>Birim</th><th>Kat</th><th>No</th><th>Tamam</th><th>%</th><th>Devam</th><th>Eksik</th><th>Başlanmadı</th></tr>';
+ let T=0;
+ IDS.forEach(id=>{const s=sh(id),c=cnt(id);if(id!="B")T+=c.t;h+='<tr><td>'+(id=="B"?"Blok Genel":"Daire "+id)+'</td><td>'+esc(s.kat)+'</td><td>'+esc(s.no)+'</td><td>'+c.t+'/'+N+'</td><td>%'+c.p+'</td><td>'+c.d+'</td><td style="color:#b3261e;font-weight:700">'+c.e+'</td><td>'+c.b+'</td></tr>'});
+ h+='</table><div class="rm"><b>Daireler genel ilerleme: %'+Math.round(T/(34*N)*100)+'</b></div></section><h2>EKSİK VE DEVAM EDEN KALEMLER</h2>';
+ let any=false;
+ IDS.forEach(id=>{const s=sh(id),b=id=="B",ln=[];
+  for(let i=0;i<N;i++){const r=s.r[i]||{};if(r.s=="e"||r.s=="d")ln.push('<tr><td>'+nm(i,b)+'</td><td style="font-weight:700;color:'+SL[r.s][1]+'">'+SL[r.s][0]+'</td><td>'+esc(r.n)+(r.p&&r.p.length?'<div>'+r.p.map(x=>'<img data-pid="'+x+'" style="height:84px;margin:3px 3px 0 0;border:1px solid #bbb" alt="">').join("")+'</div>':"")+'</td></tr>')}
+  if(ln.length||s.free){any=true;h+='<div class="blk"><b>'+(b?"Blok Genel":"Daire "+id)+'</b>'+(ln.length?'<table>'+ln.join("")+'</table>':'')+(s.free?'<div>Not: '+esc(s.free).replace(/\n/g,"<br>")+'</div>':'')+'</div>'}});
+ return h+(any?"":"<div>Eksik veya devam eden kalem yok.</div>");
+}
+function build(){const v=$("rm").value;$("rp").innerHTML=v=="ozet"?rsum():v=="tum"?IDS.map(rsheet).join(""):rsheet(v=="B"?"B":+v);hydr()}
+function hydr(){const L=[...document.querySelectorAll("#rp img[data-pid]")];let n=L.length;const m=()=>{$("rl").textContent=n>0?"Fotoğraflar yükleniyor ("+n+")…":""};m();L.forEach(im=>pGet(im.dataset.pid).then(v=>{if(v)im.src=v.t}).catch(()=>{}).then(()=>{n--;m()}))}
+function openReport(v){$("rm").value=v;build();show("rv")}
+$("rm").onchange=build;
+// --- Metin rapor ---
+function report(){
+ const L=["KEMER ART 6 ORMAN EVLERİ - A BLOK","Tarih: "+tdy(),""];
+ IDS.forEach(id=>{const s=sh(id),b=id=="B",ln=[];
+  for(let i=0;i<N;i++){const r=s.r[i]||{};if(r.s=="e"||r.s=="d")ln.push("- "+nm(i,b)+" ["+(r.s=="e"?"EKSİK":"DEVAM")+"]"+(r.n?": "+r.n:""))}
+  if(ln.length||s.free){L.push((b?"BLOK GENEL":"DAİRE "+id)+(s.kat||s.no?" (Kat: "+(s.kat||"-")+", No: "+(s.no||"-")+")":""));L.push(...ln);if(s.free)L.push("Not: "+s.free);L.push("")}});
+ if(L.length==3)L.push("Eksik veya devam eden kalem yok.");
+ return L.join("\n");
+}
+$("mk").onclick=()=>{const t=report();$("ta").value=t;$("rep").style.display="block";$("wa").href="https://wa.me/?text="+encodeURIComponent(t)};
+$("cp").onclick=()=>{const ta=$("ta");ta.select();try{navigator.clipboard.writeText(ta.value).catch(()=>document.execCommand("copy"))}catch(e){try{document.execCommand("copy")}catch(_){}}$("cp").textContent="Kopyalandı";setTimeout(()=>$("cp").textContent="Kopyala",1500)};
+// --- Ortak kayıt ---
+function refresh(){if(vw=="home")home();else if(vw=="dv")fill(false),who();else build()}
+const SEED={"1": {"r": {"0": {"s": "t"}, "1": {"s": "d"}}}, "4": {"r": {"0": {"s": "t"}, "1": {"s": "t"}, "2": {"s": "t"}, "3": {"s": "t"}, "4": {"s": "t"}, "5": {"s": "t"}, "6": {"s": "t"}, "7": {"s": "t"}, "8": {"s": "t"}}}, "5": {"r": {"0": {"s": "d"}}}, "7": {"r": {"1": {"s": "e"}}}, "8": {"r": {"0": {"s": "t"}, "1": {"s": "d"}, "36": {"s": "d"}, "9": {"s": "t"}}}, "B": {"r": {"0": {"s": "t"}, "1": {"s": "t", "n": "4.KAT BANYOLAR EKSİK"}, "2": {"s": "t"}, "3": {"s": "d"}, "4": {"s": "b", "n": "ISIYER BEKLENİYOR"}, "5": {"s": "t"}, "6": {"s": "d", "n": "-1.BODRUM HARİÇ TAMAMLANDI. DÜZELTMELER VAR"}, "7": {"s": "b"}, "8": {"s": "d", "n": "KANAL İMALATI %80 TAMAMLANDI"}, "9": {"s": "t"}, "10": {"s": "d"}, "22": {"s": "t", "n": "ÇATI KATINA KADAR TAMAMLANDI"}}}};
+me="b";
+try{const x=localStorage.getItem(K);if(x)S=JSON.parse(x);else{S=JSON.parse(JSON.stringify(SEED));W()}}catch(e){S=JSON.parse(JSON.stringify(SEED))}
+Object.keys(S).forEach(id=>{S[id]=Object.assign({r:{},free:"",kat:"",no:""},S[id])});
+home();
+</script>
+</body>
+</html>
